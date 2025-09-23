@@ -15,6 +15,10 @@ export const routes: Routes = [
     loadComponent: () => import('./login/login.component').then(m => m.LoginComponent)
   },
   {
+    path: 'contact',
+    loadComponent: () => import('./contact/contact.component').then(m => m.ContactComponent)
+  },
+  {
     path: '**',
     loadComponent: () => import('./p404/p404.component').then(m => m.P404Component)
   }

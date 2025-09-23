@@ -1,13 +1,16 @@
 import { Component, AfterViewInit, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ArticleComponent } from '../article/article.component';
+import { BreadcrumbsComponent } from '../breadcrumbs/breadcrumbs.component';
+import { D3DonutComponent } from '../d3-donut/d3-donut.component';
 import { HttpClient } from '@angular/common/http';
 import Chart from 'chart.js/auto';
+import { DataService, BudgetResponse } from '../services/data.service';
 
 @Component({
   selector: 'pb-homepage',
   standalone: true,
-  imports: [ArticleComponent],
+  imports: [ArticleComponent, BreadcrumbsComponent, D3DonutComponent],
   templateUrl: './homepage.component.html',
   styleUrl: './homepage.component.scss'
 })
@@ -28,15 +31,15 @@ export class HomepageComponent implements AfterViewInit {
   };
   private chart: Chart | null = null;
   
-  constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object) {
+  constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object, private dataService: DataService) {
     if (isPlatformBrowser(this.platformId)) {
       const el = document.getElementById('myChart');
       console.log('Is myChart there? ', el !== null);
     }
   }
   ngAfterViewInit(): void {
-    this.http.get('http://localhost:3000/budget')
-    .subscribe((res:any)=>{
+    this.dataService.getBudget()
+    .subscribe((res: BudgetResponse)=>{
       const allowed = new Set(['rent', 'eat out', 'grocery', 'groceries']);
       const filtered = res.myBudget.filter((item: any) => allowed.has(String(item.title).toLowerCase()));
       this.dataSource.datasets[0].data = [];
